@@ -5,11 +5,11 @@
   <title>Login</title>
   <script src="https://cdn.tailwindcss.com"></script>
 
-   <!-- Firebase SDK -->
-   <script type="module">
+  <!-- Firebase SDK -->
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getDatabase, ref, get, child } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
-  
+    import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
     const firebaseConfig = {
       apiKey: "AIzaSyC4h4Fk0rZCGhqZt4AUw4NYXTizM_J2hh4",
       authDomain: "realtime-db-f4793.firebaseapp.com",
@@ -20,43 +20,58 @@
       appId: "1:651818522011:web:5e451ccf77e2c2594b7d3e",
       measurementId: "G-B2VMN1P8XK"
     };
-  
+
     const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const form = document.getElementById('loginForm');
-  
-    form.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const email = form.email.value;
-      const password = form.password.value;
-  
-      const snapshot = await get(child(ref(db), 'users'));
-      if (snapshot.exists()) {
-        const users = snapshot.val();
-        const user = Object.values(users).find(u => u.email === email && u.password === password);
-  
-        if (user) {
-          localStorage.setItem("user", JSON.stringify(user));
-          alert("Login successful!");
-          window.location.href = "dashboard.html";
-        } else {
-          alert("Invalid credentials");
-        }
-      } else {
-        alert("No users found.");
+    const auth = getAuth(app);
+
+    window.signIn = () => {
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      if (!email || !password) {
+        alert("Email dan Password wajib diisi!");
+        return;
       }
-    });
+
+      signInWithEmailAndPassword(auth, email, password)
+        .then((userCredential) => {
+          alert("Login berhasil!");
+          window.location.href = "dashboard.html"; 
+        })
+        .catch((error) => {
+          alert("Login gagal: " + error.message);
+        });
+    };
   </script>
 </head>
-<body class="flex items-center justify-center h-screen bg-gradient-to-r from-blue-500 to-indigo-600">
-  <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md">
-    <h2 class="text-2xl font-bold text-center mb-6">Welcome Back</h2>
-    <form id="loginForm" class="space-y-4">
-      <input type="email" id="email" placeholder="Email" class="w-full p-3 border border-gray-300 rounded-lg" required>
-      <input type="password" id="password" placeholder="Password" class="w-full p-3 border border-gray-300 rounded-lg" required>
-      <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white p-3 rounded-lg">Login</button>
-    </form>
-    <p class="text-center text-sm mt-4">Don't have an account? <a href="register.html" class="text-blue-600 font-medium">Register</a></p>
+<body class="bg-gradient-to-r from-blue-500 to-indigo-600 min-h-screen flex items-center justify-center">
+  <div class="w-full max-w-5xl bg-white shadow-lg rounded-xl overflow-hidden flex">
+    
+    <!-- Left side image -->
+    <div class="hidden lg:flex w-1/2 items-center justify-center bg-gray-100">
+      <img src="https://avataaars.io/?avatarStyle=Circle&topType=ShortHairShortCurly&facialHairType=Blank&clotheType=Hoodie&eyeType=Happy&eyebrowType=Default&mouthType=Smile&skinColor=Light" alt="Login Image" class="w-3/4" />
+    </div>
+
+    <!-- Login form -->
+    <div class="w-full lg:w-1/2 p-8">
+      <div class="text-center mb-6">
+        <h1 class="text-2xl font-bold text-gray-800">Welcome Back!</h1>
+      </div>
+
+      <div class="space-y-4">
+        <input type="email" id="email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring focus:border-blue-300" placeholder="Enter Email Address..." />
+        
+        <input type="password" id="password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring focus:border-blue-300" placeholder="Password" />
+        
+        <button onclick="signIn()" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition duration-200">
+          Login
+        </button>
+      </div>
+
+      <div class="text-center mt-4">
+        <a class="text-sm text-blue-600 hover:underline" href="register.html">Create an Account!</a>
+      </div>
+    </div>
   </div>
 </body>
 </html>

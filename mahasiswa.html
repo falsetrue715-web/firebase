@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SI Akademik - Mahasiswa</title>
+
+  <!-- Fonts and CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/startbootstrap-sb-admin-2/4.0.6/css/sb-admin-2.min.css" />
+  <link rel="stylesheet" href="matkul.css" />
+
+  <!-- Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getDatabase, ref, set, update, remove, get } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-database.js";
+    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-storage.js";
+
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4h4Fk0rZCGhqZt4AUw4NYXTizM_J2hh4",
+      authDomain: "realtime-db-f4793.firebaseapp.com",
+      databaseURL: "https://realtime-db-f4793-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "realtime-db-f4793",
+      storageBucket: "gs://realtime-db-f4793.firebasestorage.app/",
+      messagingSenderId: "651818522011",
+      appId: "1:651818522011:web:5e451ccf77e2c2594b7d3e",
+      measurementId: "G-B2VMN1P8XK"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const storage = getStorage(app);
+
+    let editingNim = null;
+
+    window.save_mahasiswa = async function () {
+      const nim = document.getElementById('nim').value;
+      const nama = document.getElementById('nama').value;
+      const prodi = document.getElementById('prodi').value;
+      const fotoInput = document.getElementById('foto');
+      const foto = fotoInput.files[0];
+
+      if (!nim || !nama || !prodi) {
+        alert("Semua field wajib diisi!");
+        return;
+      }
+
+      const path = 'mahasiswa/' + nim;
+
+      let fotoURL = "";
+
+      if (foto) {
+        const imgRef = storageRef(storage, 'images/' + foto.name);
+        await uploadBytes(imgRef, foto);
+        fotoURL = await getDownloadURL(imgRef);
+      } else if (editingNim) {
+        const snapshot = await get(ref(db, path));
+        if (snapshot.exists()) {
+          fotoURL = snapshot.val().foto;
+        }
+      } else {
+        alert("Foto wajib diunggah!");
+        return;
+      }
+
+      const data = {
+        nim,
+        nama,
+        prodi,
+        foto: fotoURL
+      };
+
+      const action = editingNim ? update : set;
+
+      action(ref(db, path), data).then(() => {
+        alert(editingNim ? 'Data Mahasiswa berhasil diperbarui!' : 'Data Mahasiswa berhasil disimpan!');
+        editingNim = null;
+        document.getElementById('form-mahasiswa').reset();
+        document.getElementById('btn-save').textContent = 'Save';
+        reload_page();
+      }).catch(error => {
+        alert('Error: ' + error.message);
+      });
+    };
+
+    window.edit_mahasiswa = function(nim) {
+      const path = 'mahasiswa/' + nim;
+      get(ref(db, path)).then(snapshot => {
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          document.getElementById('nim').value = data.nim;
+          document.getElementById('nama').value = data.nama;
+          document.getElementById('prodi').value = data.prodi;
+          editingNim = nim;
+          document.getElementById('btn-save').textContent = 'Update';
+        }
+      });
+    };
+
+    window.delete_mahasiswa = function(nim) {
+      if (confirm("Apakah Anda yakin ingin menghapus data ini?")) {
+        remove(ref(db, 'mahasiswa/' + nim)).then(() => {
+          alert("Data berhasil dihapus.");
+          reload_page();
+        }).catch(error => {
+          alert("Error: " + error.message);
+        });
+      }
+    };
+
+    window.load_data = function () {
+      const tableBody = document.getElementById('tb_mahasiswa_body');
+      tableBody.innerHTML = "";
+
+      const dbRef = ref(db, 'mahasiswa/');
+      get(dbRef).then(snapshot => {
+        snapshot.forEach(child => {
+          const data = child.val();
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>${data.nim}</td>
+            <td>${data.nama}</td>
+            <td>${data.prodi}</td>
+            <td><img src="${data.foto}" width="100" height="100" class="foto-mahasiswa "/></td>
+            <td>
+              <button class="btn btn-warning btn-xl" onclick="edit_mahasiswa('${data.nim}')">Edit</button>
+              <button class="btn btn-danger btn-btn-xl" onclick="delete_mahasiswa('${data.nim}')">Delete</button>
+            </td>
+          `;
+          tableBody.appendChild(row);
+        });
+      });
+    };
+
+    function reload_page() {
+      window.location.reload();
+    }
+
+    window.onload = load_data;
+  </script>
+</head>
+
+<body>
+  <div id="wrapper">
+    <!-- Sidebar -->
+    <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+      <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+        <div class="sidebar-brand-icon rotate-n-15"><i class="fas fa-laugh-wink"></i></div>
+        <div class="sidebar-brand-text mx-3">SI Akademik</div>
+      </a>
+      <hr class="sidebar-divider my-0">
+      <li class="nav-item"><a class="nav-link" href="dashboard.html"><i class="fas fa-fw fa-tachometer-alt"></i><span>Dashboard</span></a></li>
+      <hr class="sidebar-divider">
+      <div class="sidebar-heading">Menu</div>
+      <li class="nav-item"><a class="nav-link" href="mahasiswa.html"><i class="fas fa-fw fa-user"></i><span>Mahasiswa</span></a></li>
+      <li class="nav-item"><a class="nav-link" href="matakuliah.html"><i class="fas fa-fw fa-book"></i><span>Mata Kuliah</span></a></li>
+       <li class="nav-item"><a class="nav-link" href="dosen.html"><i class="fas fa-fw fa-chalkboard-teacher"></i><span>Dosen</span></a></li>
+        <li class="nav-item"><a class="nav-link" href="mengajar.html"><i class="fas fa-fw fa-calendar-day"></i><span>Jadwal</span></a></li>
+    </ul>
+
+    <div id="content-wrapper" class="d-flex flex-column">
+      <div id="content">
+        <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
+          <ul class="navbar-nav ml-auto">
+            <li class="nav-item dropdown no-arrow">
+              <a class="nav-link dropdown-toggle" href="#" id="userDropdown"><span class="mr-2 text-gray-600 small">Administrator</span><img class="img-profile rounded-circle" src="https://source.unsplash.com/QAB-WJcbgJk/60x60"></a>
+            </li>
+          </ul>
+        </nav>
+
+        <div class="container mt-5">
+          <h1 class="h3 mb-4 text-gray-800">Mahasiswa</h1>
+
+          <form class="user" id="form-mahasiswa">
+            <div class="form-group row">
+              <div class="col-sm-6 mb-3">
+                <input type="text" class="form-control" id="nim" placeholder="NIM Mahasiswa" />
+              </div>
+              <div class="col-sm-6">
+                <input type="text" class="form-control" id="nama" placeholder="Nama Mahasiswa" />
+              </div>
+            </div>
+            <div class="form-group row">
+              <div class="col-sm-6 mb-3">
+                <input type="text" class="form-control" id="prodi" placeholder="Program Studi" />
+              </div>
+              <div class="col-sm-6">
+                <input type="file" class="form-control" id="foto" />
+              </div>
+            </div>
+            <button type="button" onclick="save_mahasiswa()" class="btn btn-primary" id="btn-save">Save</button>
+          </form>
+
+          <table id="tb_mahasiswa" class="table table-bordered mt-5">
+            <thead>
+              <tr>
+                <th>NIM</th>
+                <th>Nama</th>
+                <th>Prodi</th>
+                <th>Foto</th>
+                <th>Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tb_mahasiswa_body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JS Scripts -->
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

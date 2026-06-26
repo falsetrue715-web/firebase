@@ -1,145 +1,210 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <title>Dashboard</title>
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Fonts and Template CSS -->
+  <!-- Fonts and CSS -->
   <link href="https://fonts.googleapis.com/css?family=Nunito:200,300,400,600,700,800,900" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/startbootstrap-sb-admin-2/4.0.6/css/sb-admin-2.min.css">
+  <link rel="stylesheet" href="matkul.css">
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .sidebar {
+      width: 250px;
+    }
+
+    .content-wrapper {
+      margin-left: 250px;
+    }
+  </style>
 </head>
 
-<body class="bg-gray-100 min-h-screen flex">
+<body class="bg-gray-100" onload="initDashboard()">
+  <div class="flex">
+    <!-- Page Wrapper -->
+    <div id="wrapper">
 
-  <!-- Sidebar -->
-  <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-    <!-- Brand -->
-    <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
-      <div class="sidebar-brand-icon rotate-n-15">
-        <i class="fas fa-laugh-wink"></i>
-      </div>
-      <div class="sidebar-brand-text mx-3">SI Akademik</div>
-    </a>
+      <!-- Sidebar -->
+      <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
+        <!-- Brand -->
+        <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
+          <div class="sidebar-brand-icon rotate-n-15">
+            <i class="fas fa-laugh-wink"></i>
+          </div>
+          <div class="sidebar-brand-text mx-3">SI Akademik</div>
+        </a>
 
-    <!-- Divider -->
-    <hr class="sidebar-divider my-0">
+        <!-- Divider -->
+        <hr class="sidebar-divider my-0">
 
-    <!-- Menu Items -->
-    <li class="nav-item">
-      <a class="nav-link" href="dashboard.html">
-        <i class="fas fa-fw fa-tachometer-alt"></i>
-        <span>Dashboard</span>
-      </a>
-    </li>
+        <!-- Menu Items -->
+        <li class="nav-item">
+          <a class="nav-link" href="dashboard.html">
+            <i class="fas fa-fw fa-tachometer-alt"></i>
+            <span>Dashboard</span>
+          </a>
+        </li>
 
-    <hr class="sidebar-divider">
-    <div class="sidebar-heading">Menu</div>
+        <hr class="sidebar-divider">
 
-    <li class="nav-item">
-      <a class="nav-link" href="matakuliah.html">
-        <i class="fas fa-fw fa-book"></i>
-        <span>Mata Kuliah</span>
-      </a>
-    </li>
+        <div class="sidebar-heading">Menu</div>
 
-    <li class="nav-item">
-      <a class="nav-link" href="dosen.html">
-        <i class="fas fa-fw fa-chalkboard-teacher"></i>
-        <span>Dosen</span>
-      </a>
-    </li>
+        <li class="nav-item">
+          <a class="nav-link" href="mahasiswa.html">
+            <i class="fas fa-fw fa-book"></i>
+            <span>Mahasiswa</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="matakuliah.html">
+            <i class="fas fa-fw fa-book"></i>
+            <span>Mata Kuliah</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="dosen.html">
+            <i class="fas fa-fw fa-chalkboard-teacher"></i>
+            <span>Dosen</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="mengajar.html">
+            <i class="fas fa-fw fa-calendar-day"></i>
+            <span>Jadwal</span>
+          </a>
+        </li>
+      </ul>
+      <!-- End of Sidebar -->
 
-    <li class="nav-item">
-      <a class="nav-link" href="mengajar.html">
-        <i class="fas fa-fw fa-calendar-day"></i>
-        <span>Jadwal</span>
-      </a>
-    </li>
-  </ul>
+      <!-- Content Wrapper -->
+      <div id="content-wrapper" class="d-flex flex-column">
+        <!-- Main Content -->
+        <div class="content-wrapper flex-1 ml-[250px]">
+         
+          <!-- Topbar -->
+<header class="bg-white shadow p-4 flex justify-end items-center relative">
+  <div class="relative inline-block text-left">
+    <button id="dropdownButton" class="flex items-center gap-3 focus:outline-none">
+      <span id="username" class="text-sm text-gray-700 font-medium"></span>
+      <img class="h-9 w-9 rounded-full object-cover" src="https://source.unsplash.com/QAB-WJcbgJk/60x60" alt="Profile">
+    </button>
+    <div id="dropdownMenu" class="hidden absolute right-0 mt-2 w-48 bg-white rounded shadow-lg z-20">
+      <button onclick="showChangePassword()" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+        <i class="fas fa-key mr-2 text-gray-400"></i> Ubah Password
+      </button>
+      <div class="border-t my-1"></div>
+      <button onclick="signOut()" class="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100">
+        <i class="fas fa-sign-out-alt mr-2 text-gray-400"></i> Sign Out
+      </button>
+    </div>
+  </div>
+</header>
 
-  <!-- Content Wrapper -->
-  <div id="content-wrapper" class="d-flex flex-column w-full">
-
-    <!-- Main Content -->
-    <div id="content">
-
-      <!-- Topbar -->
-      <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-        <button id="sidebarToggleTop" class="btn btn-link d-md-none rounded-circle mr-3">
-          <i class="fa fa-bars"></i>
-        </button>
-
-        <ul class="navbar-nav ml-auto">
-            <div class="topbar-divider d-none d-sm-block"></div>
-          
-            <!-- User Info -->
-            <li class="nav-item dropdown no-arrow">
-              <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                <span class="mr-2 d-none d-lg-inline text-gray-600 small" id="navbarUserName">Loading...</span>
-                <img class="img-profile rounded-circle" src="https://source.unsplash.com/QAB-WJcbgJk/60x60">
-              </a>
-          
-              <!-- Dropdown -->
-              <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in" aria-labelledby="userDropdown">
-                <a class="dropdown-item" href="settings.html">
-                  <i class="fas fa-user-cog fa-sm fa-fw mr-2 text-gray-400"></i>
-                  Account Settings
-                </a>
-                <div class="dropdown-divider"></div>
-                <a class="dropdown-item" href="#" id="logoutBtnDropdown">
-                  <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                  Logout
-                </a>
-              </div>
-            </li>
-          </ul>          
-      </nav>
-      
-        <!-- Welcome Message -->
-        <div class="bg-white p-6 rounded-lg shadow">
-          <h2 class="text-xl font-semibold mb-4 text-gray-700">Welcome, <span id="userNameText2" class="text-indigo-600"></span>!</h2>
-          <p class="text-gray-600">
-            You are logged in with the email: 
-            <span id="userEmailText" class="font-medium text-gray-800"></span>
-          </p>
-          <button class="mt-6 bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600" onclick="logout()">Logout</button>
+          <!-- Page Content -->
+          <main class="p-6" id="mainContent">
+            <h1 class="text-2xl font-semibold text-gray-800 mb-6">Selamat datang di Dashboard</h1>
+            <p class="text-gray-600">Silakan pilih menu di sidebar atau klik profil untuk mengubah password.</p>
+          </main>
         </div>
-      </main>
-
+      </div>
     </div>
   </div>
 
-  <!-- JS: User Handling -->
-  <script>
-    const user = JSON.parse(localStorage.getItem("user"));
+  <!-- Firebase -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, updatePassword } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
 
-  if (!user) {
-  alert("You're not logged in.");
-  window.location.href = "login.html";
-   } else {
-  document.getElementById("navbarUserName").textContent = user.name;
-  document.getElementById("userNameText").textContent = user.name;
-  document.getElementById("userNameText2").textContent = user.name;
-  document.getElementById("userEmailText").textContent = user.email;
-   }
+    const firebaseConfig = {
+      apiKey: "AIzaSyC4h4Fk0rZCGhqZt4AUw4NYXTizM_J2hh4",
+      authDomain: "realtime-db-f4793.firebaseapp.com",
+      databaseURL: "https://realtime-db-f4793-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "realtime-db-f4793",
+      storageBucket: "realtime-db-f4793.appspot.com",
+      messagingSenderId: "651818522011",
+      appId: "1:651818522011:web:5e451ccf77e2c2594b7d3e"
+    };
 
-    function logout() {
-      localStorage.removeItem("user");
-      window.location.href = "login.html";
-    }
-    document.getElementById("logoutBtn").addEventListener("click", logout);
-    document.getElementById("logoutBtnDropdown").addEventListener("click", logout);
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.initDashboard = () => {
+      onAuthStateChanged(auth, user => {
+        if (user) {
+          document.getElementById("username").innerText = user.email;
+        } else {
+          window.location.href = "login.html";
+        }
+      });
+    };
+
+    window.signOut = () => {
+      signOut(auth).then(() => {
+        window.location.href = "login.html";
+      });
+    };
+
+    window.showChangePassword = () => {
+      const html = `
+        <h1 class="text-2xl font-semibold text-gray-800 mb-6">Ubah Password</h1>
+        <form class="max-w-md" onsubmit="return changePassword(event)">
+          <input id="newPassword" type="password" placeholder="Password baru"
+            class="w-full px-4 py-3 mb-4 rounded-full border border-gray-300 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-300" />
+          <button type="submit"
+            class="bg-yellow-400 hover:bg-yellow-500 text-white font-bold py-2 px-6 rounded-full">
+            Update
+          </button>
+        </form>
+        <p id="resultMessage" class="mt-4 text-sm text-green-600"></p>
+      `;
+      document.getElementById("mainContent").innerHTML = html;
+    };
+
+    window.changePassword = (e) => {
+      e.preventDefault();
+      const user = auth.currentUser;
+      const newPassword = document.getElementById("newPassword").value;
+
+      if (!newPassword || newPassword.length < 6) {
+        document.getElementById("resultMessage").textContent = "Password harus minimal 6 karakter.";
+        return false;
+      }
+
+      updatePassword(user, newPassword)
+        .then(() => {
+          document.getElementById("resultMessage").textContent = "Password berhasil diubah.";
+        })
+        .catch((error) => {
+          document.getElementById("resultMessage").textContent = "Gagal mengubah password: " + error.message;
+        });
+
+      return false;
+    };
   </script>
 
-  <!-- JS Dependencies -->
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script> 
-  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script> 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-easing/1.4.1/jquery.easing.min.js"></script> 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/startbootstrap-sb-admin-2/4.0.6/js/sb-admin-2.min.js"></script>
+  <!-- Dropdown toggle -->
+  <script>
+    const dropdownButton = document.getElementById("dropdownButton");
+    const dropdownMenu = document.getElementById("dropdownMenu");
 
+    dropdownButton.addEventListener("click", () => {
+      dropdownMenu.classList.toggle("hidden");
+    });
+
+    window.addEventListener("click", (e) => {
+      if (!dropdownButton.contains(e.target)) {
+        dropdownMenu.classList.add("hidden");
+      }
+    });
+  </script>
 </body>
+
 </html>
